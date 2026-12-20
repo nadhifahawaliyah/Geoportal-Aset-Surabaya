@@ -1,0 +1,7 @@
+.env
+raw/
+*.dump
+*.zip
+__pycache__/
+*.pyc
+.venv/
