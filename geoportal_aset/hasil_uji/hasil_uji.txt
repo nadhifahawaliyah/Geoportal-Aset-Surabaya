@@ -1,0 +1,7 @@
+BERHASIL | WMS GetCapabilities | HTTP 200, 237298 byte
+BERHASIL | WMS GetMap | PNG 130077 byte, disimpan hasil_uji/getmap.png
+BERHASIL | WMS GetFeatureInfo | 1 fitur, atribut: {'nama': 'Sawahan', 'kepadatan': 27648}
+BERHASIL | WFS GetCapabilities | HTTP 200, 95892 byte
+BERHASIL | WFS DescribeFeatureType | HTTP 200, 1810 byte
+BERHASIL | WFS GetFeature | 472 fitur diterima
+BERHASIL | WFS filter CQL | 12 fitur, semua Gubeng
