@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102f3a">
+<title>Surabaya Spatial — Geoportal Aset & Wilayah</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+<style>
+:root{
+  --ink:#142f3a;--navy:#103746;--navy2:#174958;--teal:#0c9b8e;--teal2:#dff6f1;
+  --orange:#f3a43b;--paper:#f5f8f8;--white:#fff;--muted:#71838b;--line:#e5edef;
+  --shadow:0 14px 40px rgba(16,55,70,.09);--radius:18px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.6 "DM Sans",sans-serif}
+button,input,select{font:inherit}
+button,a{ -webkit-tap-highlight-color:transparent}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer}
+.topbar{height:72px;background:rgba(255,255,255,.96);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 clamp(16px,4vw,56px);gap:34px;position:sticky;top:0;z-index:1500}
+.brand{display:flex;align-items:center;gap:11px;min-width:max-content}
+.brand-mark{width:38px;height:38px;border-radius:12px;background:var(--navy);display:grid;place-items:center;color:#fff;font-size:20px}
+.brand strong{font:800 16px Manrope,sans-serif;letter-spacing:-.5px;color:var(--navy)}
+.brand small{display:block;font-size:10px;letter-spacing:1.6px;color:var(--muted);font-weight:700}
+.navlinks{display:flex;align-items:center;gap:7px;margin:auto}
+.navlinks a{padding:9px 14px;border-radius:10px;color:#60747c;font-weight:700;font-size:13px;white-space:nowrap}
+.navlinks a.active,.navlinks a:hover{background:#eaf6f4;color:var(--teal)}
+.top-actions{display:flex;align-items:center;gap:10px}
+.status{font-size:11px;color:#568078;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.dot{width:7px;height:7px;background:#27b58b;border-radius:50%;box-shadow:0 0 0 4px #e3f6ef}
+.btn{border:0;border-radius:11px;padding:11px 16px;background:var(--teal);color:#fff;font-weight:800;font-size:12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.2s}
+.btn:hover{background:#087e75;transform:translateY(-1px)}
+.btn.secondary{background:#eaf5f3;color:var(--navy)}
+.btn.dark{background:var(--navy)}
+.btn.outline{background:#fff;border:1px solid var(--line);color:var(--navy)}
+.btn.small{padding:8px 11px;font-size:11px;border-radius:9px}
+.mobile-menu{display:none;background:#eef5f5;border:0;border-radius:10px;padding:9px;color:var(--navy)}
+.page{display:none;min-height:calc(100vh - 72px)}
+.page.active{display:block}
+.container{width:min(1220px,calc(100% - 48px));margin:auto}
+.eyebrow{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--teal);font-weight:800}
+h1,h2,h3,h4,p{margin-top:0}
+h1,h2,h3{font-family:Manrope,sans-serif}
+h1{font-size:clamp(36px,5.2vw,64px);line-height:1.08;letter-spacing:-2.8px;color:#fff;margin:17px 0}
+h2{font-size:clamp(25px,3vw,34px);letter-spacing:-1.1px;line-height:1.2;color:var(--navy);margin-bottom:10px}
+h3{font-size:16px;letter-spacing:-.3px;color:var(--navy);margin-bottom:8px}
+.muted{color:var(--muted)}
+.hero{background:radial-gradient(circle at 82% 25%,rgba(29,155,143,.34),transparent 27%),linear-gradient(115deg,#0c2e3a 0%,#124858 58%,#0d746f 100%);color:#fff;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:560px;height:560px;border:1px solid rgba(255,255,255,.12);border-radius:50%;right:-110px;top:-260px;box-shadow:0 0 0 45px rgba(255,255,255,.025),0 0 0 95px rgba(255,255,255,.02)}
+.hero-inner{padding:78px 0 70px;display:grid;grid-template-columns:1.05fr .95fr;gap:45px;align-items:center;position:relative;z-index:1}
+.hero-copy{max-width:630px}
+.hero-copy .eyebrow{color:#9ee6d7}
+.hero-copy p{max-width:540px;color:#d0e1e5;font-size:16px;line-height:1.8;margin-bottom:27px}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap}
+.hero .btn.secondary{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff}
+.hero-visual{position:relative;min-height:330px;display:grid;place-items:center}
+.map-art{width:min(100%,490px);height:340px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:25px;padding:14px;transform:rotate(2deg);box-shadow:0 25px 60px #061f2b55}
+.map-art svg{width:100%;height:100%}
+.floating-stat{position:absolute;background:#fff;color:var(--navy);padding:13px 16px;border-radius:14px;box-shadow:var(--shadow);font-size:11px}
+.floating-stat b{display:block;font:800 23px Manrope;color:var(--teal)}
+.floating-stat.one{left:-8px;bottom:28px}.floating-stat.two{right:-10px;top:35px}
+.section{padding:64px 0}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:24px}
+.section-head p{margin:0;color:var(--muted);max-width:530px}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-top:-32px;position:relative;z-index:2}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+.kpi-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px;font-weight:700}
+.kpi-icon{width:34px;height:34px;border-radius:11px;background:#e8f6f3;color:var(--teal);display:grid;place-items:center;font-size:17px}
+.kpi strong{display:block;font:800 29px Manrope;color:var(--navy);letter-spacing:-1px;margin:11px 0 1px}
+.kpi small{color:var(--muted);font-size:11px}
+.home-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:0 5px 20px rgba(16,55,70,.035)}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}
+.panel-head small{color:var(--muted)}
+.insight-list{display:grid;gap:10px}
+.insight{display:flex;gap:12px;padding:13px;background:#f7faf9;border-radius:12px}
+.insight-icon{width:34px;height:34px;flex:none;border-radius:10px;background:#e3f4f0;color:var(--teal);display:grid;place-items:center}
+.insight b{display:block;font-size:12px;color:var(--navy)}
+.insight p{margin:2px 0 0;font-size:11px;color:var(--muted)}
+.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.feature{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;transition:.2s}
+.feature:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.feature .symbol{width:42px;height:42px;border-radius:13px;background:#eaf6f4;color:var(--teal);display:grid;place-items:center;font-size:20px;margin-bottom:14px}
+.feature p{font-size:12px;color:var(--muted);margin:0}
+.footer{background:#0d2d38;color:#c4d5d9;padding:30px 0;font-size:11px}
+.footer-inner{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.footer b{color:#fff}
+
+/* MAP */
+#mapPage{height:calc(100vh - 72px);min-height:620px;overflow:hidden}
+.map-shell{height:100%;display:grid;grid-template-columns:310px minmax(0,1fr);position:relative}
+.sidebar{background:#fff;border-right:1px solid var(--line);overflow-y:auto;padding:19px 18px 26px;z-index:500}
+.sidebar-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.sidebar-title h3{margin:0}
+.side-section{padding:15px 0;border-top:1px solid var(--line)}
+.side-section:first-of-type{border-top:0}
+.side-label{display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:800;color:var(--navy);margin-bottom:9px}
+.side-label small{font-weight:500;color:var(--muted)}
+.control{width:100%;border:1px solid #dce7e9;border-radius:10px;padding:10px 11px;background:#fff;color:var(--ink);outline:none;font-size:12px;margin:3px 0}
+.control:focus{border-color:var(--teal);box-shadow:0 0 0 3px #0c9b8e18}
+.checkline{display:flex;align-items:center;gap:9px;font-size:12px;color:#50646c;margin:9px 0;cursor:pointer}
+.checkline input{accent-color:var(--teal);width:15px;height:15px}
+.color-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.side-buttons{display:flex;gap:7px}.side-buttons>*{flex:1}
+.map-area{position:relative;min-width:0;background:#e8eff0}
+#map{width:100%;height:100%;min-height:500px;z-index:1}
+.map-toolbar{position:absolute;z-index:450;top:15px;left:15px;right:15px;display:flex;justify-content:space-between;gap:10px;pointer-events:none}
+.map-search{pointer-events:auto;width:min(360px,60%);display:flex;align-items:center;background:#fff;border-radius:12px;padding:0 12px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.map-search span{color:var(--muted);font-size:16px}
+.map-search input{border:0;outline:0;padding:13px 9px;width:100%;font-size:12px;background:transparent}
+.map-tools{display:flex;gap:7px;pointer-events:auto}
+.map-tools button{background:#fff;border:1px solid var(--line);border-radius:11px;padding:10px 12px;color:var(--navy);font-size:11px;font-weight:800;box-shadow:var(--shadow)}
+.map-tools button:hover{color:var(--teal)}
+.map-legend{position:absolute;z-index:450;bottom:20px;left:16px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow);font-size:10px;min-width:170px}
+.legend-row{display:flex;align-items:center;gap:7px;margin-top:5px;color:#64777e}
+.legend-swatch{width:12px;height:9px;border-radius:2px}
+.map-status{position:absolute;z-index:450;bottom:18px;right:18px;background:#fff;border-radius:9px;padding:7px 10px;font-size:10px;color:var(--muted);box-shadow:var(--shadow)}
+.detail-panel{position:absolute;z-index:700;right:16px;top:76px;bottom:65px;width:min(355px,calc(100% - 32px));background:#fff;border:1px solid var(--line);border-radius:17px;box-shadow:0 18px 55px #102f3a2b;overflow-y:auto;display:none}
+.detail-panel.open{display:block}
+.detail-cover{height:145px;background:linear-gradient(135deg,#d9eeea,#eff5f4);position:relative;overflow:hidden}
+.detail-cover img{width:100%;height:100%;object-fit:cover}
+.detail-cover .no-photo{height:100%;display:grid;place-items:center;color:#6c9993;font-size:42px}
+.detail-close{position:absolute;right:10px;top:10px;border:0;background:#fff;border-radius:50%;width:30px;height:30px;font-size:17px;color:var(--navy)}
+.detail-body{padding:17px}
+.detail-body h3{font-size:18px;margin:0 0 5px}
+.pill{display:inline-flex;background:#e8f5f2;color:#087e75;border-radius:30px;padding:4px 9px;font-size:10px;font-weight:800;margin:5px 0 12px}
+.detail-table{width:100%;border-collapse:collapse;margin:8px 0 14px}
+.detail-table th,.detail-table td{text-align:left;border-bottom:1px solid var(--line);padding:8px 3px;font-size:11px;vertical-align:top}
+.detail-table th{color:var(--muted);font-weight:600;width:38%}
+.detail-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.detail-actions a,.detail-actions button{font-size:10px;padding:10px 8px}
+.result-list{max-height:230px;overflow:auto}
+.result-item{padding:9px 4px;border-bottom:1px solid var(--line);font-size:11px;cursor:pointer}
+.result-item:hover{color:var(--teal)}
+.result-item small{display:block;color:var(--muted)}
+/* STATISTICS / DATA */
+.content-page{padding:42px 0 70px}
+.page-heading{margin-bottom:28px}
+.page-heading p{color:var(--muted);max-width:690px;margin:0}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:17px}
+.chart-box{height:300px;position:relative}
+.chart-box.tall{height:360px}
+.chart-box canvas{max-height:100%}
+.table-wrap{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:16px}
+table.data-table{border-collapse:collapse;width:100%;min-width:720px}
+.data-table th,.data-table td{padding:13px 15px;border-bottom:1px solid var(--line);text-align:left;font-size:11px}
+.data-table th{background:#f5f9f8;color:#567078;font-size:10px;text-transform:uppercase;letter-spacing:.6px}
+.data-table tr:last-child td{border-bottom:0}
+.data-table td{color:#425a63}
+.dataset-card{display:grid;grid-template-columns:1fr auto;gap:15px;align-items:center;padding:18px 20px;background:#fff;border:1px solid var(--line);border-radius:15px;margin-bottom:11px}
+.dataset-card h3{margin:0 0 4px;font-size:14px}
+.dataset-card p{margin:0;color:var(--muted);font-size:11px}
+.dataset-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.tag{font-size:9px;font-weight:800;color:#567078;background:#f0f5f5;padding:4px 7px;border-radius:6px}
+.download-actions{display:flex;gap:7px;flex-wrap:wrap}
+.notice{background:#fff8e9;border:1px solid #f7e5bf;border-radius:12px;padding:13px 15px;color:#80622f;font-size:11px;margin:17px 0}
+.empty{padding:20px;color:var(--muted);font-size:12px;text-align:center}
+.loading{color:var(--muted);font-size:11px;padding:9px 0}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#102f3a;color:#fff;padding:11px 16px;border-radius:10px;z-index:3000;font-size:12px;box-shadow:var(--shadow);transition:.25s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.leaflet-popup-content-wrapper{border-radius:12px}
+.leaflet-popup-content{font:12px "DM Sans",sans-serif}
+.leaflet-tooltip{font:11px "DM Sans",sans-serif}
+@media(max-width:900px){
+ .topbar{gap:12px}.navlinks{gap:0}.navlinks a{padding:8px 9px}
+ .hero-inner{grid-template-columns:1fr;gap:15px;padding:55px 0}.hero-visual{min-height:260px}.map-art{height:260px;width:min(100%,520px)}
+ .kpi-grid{grid-template-columns:repeat(2,1fr)}.home-grid{grid-template-columns:1fr}
+ .map-shell{grid-template-columns:270px minmax(0,1fr)}
+}
+@media(max-width:680px){
+ .topbar{height:62px;padding:0 14px}.brand strong{font-size:14px}.brand-mark{width:34px;height:34px}
+ .mobile-menu{display:block;margin-left:auto}.navlinks{display:none;position:absolute;top:61px;left:0;right:0;background:#fff;border-bottom:1px solid var(--line);padding:10px 14px;box-shadow:var(--shadow);flex-direction:column;align-items:stretch}
+ .navlinks.show{display:flex}.navlinks a{padding:11px}
+ .top-actions{display:none}.page{min-height:calc(100vh - 62px)}
+ .container{width:calc(100% - 30px)}.hero-inner{padding:48px 0 58px}.hero-visual{min-height:220px}.map-art{height:220px;padding:8px}
+ h1{letter-spacing:-1.8px}.hero-copy p{font-size:14px}
+ .kpi-grid{gap:9px;margin-top:-23px}.kpi{padding:14px}.kpi strong{font-size:23px}
+ .section{padding:45px 0}.section-head{align-items:start;flex-direction:column}
+ .feature-grid{grid-template-columns:1fr}.stat-grid{grid-template-columns:1fr}
+ #mapPage{height:calc(100vh - 62px);min-height:600px}
+ .map-shell{display:flex;flex-direction:column}
+ .sidebar{height:220px;flex:none;border-right:0;border-bottom:1px solid var(--line);padding:12px 14px}
+ .sidebar .side-section{padding:9px 0}.sidebar .side-section:nth-of-type(n+3){display:none}
+ .sidebar-title{margin-bottom:6px}.sidebar-title h3{font-size:14px}
+ #map{height:calc(100% - 220px);min-height:380px}
+ .map-toolbar{top:8px;left:8px;right:8px}.map-search{width:58%}.map-search input{padding:10px 5px}
+ .map-tools button{padding:8px;font-size:10px}
+ .map-legend{bottom:10px;left:9px}.map-status{bottom:10px;right:9px}
+ .detail-panel{top:55px;bottom:48px;right:8px;width:min(340px,calc(100% - 16px))}
+ .dataset-card{grid-template-columns:1fr}.download-actions>*{flex:1}
+}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#171329;--navy:#171329;--teal:#6c2bff;--paper:#fff5fb;--line:#17132926;--shadow:5px 5px 0 #171329}
+body{font-family:"Space Grotesk",sans-serif}h1,h2,h3,.kpi strong,.brand strong{font-family:"Space Grotesk",sans-serif!important}
+.topbar{background:#d4ff3f;border-bottom:3px solid #171329}.navlinks a{color:#171329}.navlinks a.active,.navlinks a:hover{background:#171329;color:#d4ff3f}.brand small,.status{color:#171329}
+.hero{background:linear-gradient(120deg,#6c2bff,#ff2e93 55%,#ff8a1f,#6c2bff);background-size:250% 250%;animation:g 10s ease infinite}@keyframes g{50%{background-position:100% 50%}}
+.hero h1{font-size:clamp(44px,7vw,92px)}h1 mark{background:#d4ff3f;color:#171329;padding:0 12px;display:inline-block;transform:rotate(-2deg)}.hero-copy p,.hero-copy .eyebrow{color:#fff;font-size:17px}
+.map-art{background:#171329;border:3px solid #fff;box-shadow:14px 14px 0 #d4ff3f}.map-art path[fill="#2c7d7b"]{fill:#00d1ff}.map-art circle{fill:#ff2e93}
+.btn{border:2px solid #171329;box-shadow:3px 3px 0 #171329}.btn:hover{background:#ff2e93;color:#fff}.hero .btn{background:#d4ff3f;color:#171329}
+.kpi,.panel,.feature,.dataset-card,.map-legend,.table-wrap{border:2.5px solid #171329;box-shadow:var(--shadow)}
+.kpi:nth-child(1),.feature:nth-child(1){background:#d4ff3f}.kpi:nth-child(2),.feature:nth-child(2){background:#7ee8ff}.kpi:nth-child(3),.feature:nth-child(3){background:#ffb3d9}.kpi:nth-child(4){background:#ffd84d}.kpi .kpi-top,.kpi small,.feature p{color:#171329}
+.section{background:#fff5fb!important}.stat-grid .panel{border-top-width:14px}
+.stat-grid .panel:nth-child(1){border-top-color:#e5122e;background:#fff0ee}.stat-grid .panel:nth-child(2){border-top-color:#8b3dff;background:#f5edff}.stat-grid .panel:nth-child(3){border-top-color:#ff2e93;background:#ffeef7}.stat-grid .panel:nth-child(4){border-top-color:#00b8e6;background:#e9fbff}.stat-grid .panel:nth-child(5){border-top-color:#9bd000;background:#f8ffe3}
+.map-legend{font-size:12px;min-width:230px}.legend-swatch{width:26px;height:16px;border:1.5px solid #171329}
+.footer{background:#171329}
+@media(prefers-reduced-motion:reduce){.hero{animation:none}}
+</style>
+<style>
+.sidebar{background:#fff5fb;padding:16px 14px 26px}.sidebar-title h3{font-size:24px}
+.side-section{border:2.5px solid #171329;border-radius:18px;box-shadow:4px 4px 0 #171329;padding:14px;margin-bottom:16px}
+.sidebar>div:nth-of-type(2){background:#e7ff7a}.sidebar>div:nth-of-type(3){background:#e8dcff}.sidebar>div:nth-of-type(4){background:#ffd6ea}.sidebar>div:nth-of-type(5){background:#c9f4ff}.sidebar>div:nth-of-type(6){background:#ffe9a8}
+.side-label{display:inline-flex;background:#171329;color:#e7ff7a;padding:4px 11px;border-radius:9px;font-size:12px;transform:rotate(-1.5deg);margin-bottom:12px}.side-label small{color:#fff;margin-left:8px}
+.sidebar>div:nth-of-type(2) .side-label::before{content:"🎨 "}.sidebar>div:nth-of-type(3) .side-label::before{content:"🔎 "}.sidebar>div:nth-of-type(4) .side-label::before{content:"📍 "}.sidebar>div:nth-of-type(5) .side-label::before{content:"🎯 "}.sidebar>div:nth-of-type(6) .side-label::before{content:"⬇️ "}
+.checkline{background:#fff;border:2px solid #171329;border-radius:12px;padding:7px 10px;font-weight:700;color:#171329;transition:.15s}.checkline:hover{transform:translate(-2px,-2px);box-shadow:3px 3px 0 #171329}
+.control{border:2px solid #171329!important;border-radius:12px!important;font-weight:700}
+.leaflet-popup-content-wrapper{padding:0;border:2.5px solid #171329;border-radius:18px;box-shadow:5px 5px 0 #171329;overflow:hidden}.leaflet-popup-content{margin:0!important;width:260px!important}.leaflet-popup-tip{background:#171329}
+.pop-img{height:112px;display:grid;place-items:center;font-size:46px}.pop-body{padding:12px 14px 14px}.pop-body h4{margin:6px 0 8px;font-size:18px;line-height:1.15}
+.pop-row{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:5px 0;border-bottom:1.5px dashed #17132933}.pop-row b{text-align:right}.pop-act{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#home" aria-label="Surabaya Spatial beranda">
+    <span class="brand-mark">⌖</span><span><strong>SURABAYA SPATIAL</strong><small>GEOSPATIAL DATA PORTAL</small></span>
+  </a>
+  <nav class="navlinks" id="navlinks">
+    <a href="#home" data-page="home" class="active">Beranda</a>
+    <a href="#mapPage" data-page="mapPage">Jelajahi Peta</a>
+    <a href="#statsPage" data-page="statsPage">Analisis</a>
+    <a href="#dataPage" data-page="dataPage">Data & Metadata</a>
+  </nav>
+  <div class="top-actions"><span class="status"><i class="dot"></i> Portal interaktif</span><a class="btn small" href="#mapPage">Mulai eksplorasi ↗</a></div>
+  <button class="mobile-menu" id="mobileMenu" aria-label="Buka menu">☰</button>
+</header>
+
+<main>
+<section class="page active" id="home">
+  <div class="hero">
+    <div class="container hero-inner">
+      <div class="hero-copy">
+        <div class="eyebrow">31 kecamatan, satu peta</div>
+        <h1>Surabaya,<br><mark>tapi versi peta.</mark></h1>
+        <p>Cek kecamatan paling padat, cari aset tanah, dan temukan fasilitas di sekitarmu.</p>
+        <div class="hero-actions">
+          <a class="btn" href="#mapPage">Jelajahi peta <span>↗</span></a>
+          <a class="btn secondary" href="#dataPage">Lihat & unduh data ↓</a>
+        </div>
+      </div>
+      <div class="hero-visual" aria-label="Ilustrasi peta spasial Surabaya">
+        <div class="map-art">
+          <svg viewBox="0 0 520 330" role="img" aria-label="Ilustrasi peta wilayah dan titik aset">
+            <defs><pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#ffffff" stroke-opacity=".08" stroke-width="1"/></pattern></defs>
+            <rect width="520" height="330" rx="15" fill="url(#grid)"/>
+            <path d="M42 68L115 40 166 58 194 36 253 61 286 43 340 65 385 54 452 83 474 132 445 166 462 213 418 255 361 249 330 286 273 268 224 290 180 258 125 270 91 225 48 210 62 157 29 119Z" fill="#2c7d7b" fill-opacity=".65" stroke="#b9eee4" stroke-width="2"/>
+            <path d="M95 82L153 105 183 77 236 104 269 78 320 108 367 88 422 121M62 157L125 151 165 184 218 158 266 181 320 151 380 177 445 166M91 225L149 204 180 258 224 219 273 268 330 225 361 249 418 255" fill="none" stroke="#d6f4ed" stroke-opacity=".65" stroke-width="2"/>
+            <path d="M166 58L165 184M253 61L266 181M340 65L320 151M125 151L149 204M218 158L224 219M380 177L361 249" fill="none" stroke="#d6f4ed" stroke-opacity=".5" stroke-width="1.5"/>
+            <g fill="#ffbd59" stroke="#fff" stroke-width="2">
+              <circle cx="147" cy="123" r="6"/><circle cx="222" cy="112" r="6"/><circle cx="301" cy="132" r="6"/><circle cx="359" cy="157" r="6"/><circle cx="260" cy="215" r="6"/><circle cx="183" cy="225" r="6"/><circle cx="402" cy="218" r="6"/>
+            </g>
+            <g fill="#d9fff6" font-family="DM Sans" font-size="10" opacity=".85"><text x="55" y="31">SURABAYA</text><text x="372" y="302">SPATIAL DATA</text></g>
+            <path d="M420 35l8 17 17 8-17 8-8 17-8-17-17-8 17-8z" fill="#ffbd59"/>
+          </svg>
+        </div>
+        <div class="floating-stat one"><b id="heroAsset">—</b>fitur aset tanah</div>
+        <div class="floating-stat two"><b id="heroKec">—</b>kecamatan</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="kpi-grid" id="homeKpis">
+      <div class="kpi"><div class="kpi-top">Memuat data <span class="kpi-icon">⌖</span></div><strong>—</strong><small>Menyiapkan ringkasan portal</small></div>
+      <div class="kpi"><div class="kpi-top">Kecamatan <span class="kpi-icon">▦</span></div><strong>—</strong><small>Batas administrasi</small></div>
+      <div class="kpi"><div class="kpi-top">Kelurahan <span class="kpi-icon">⌗</span></div><strong>—</strong><small>Batas administrasi</small></div>
+      <div class="kpi"><div class="kpi-top">Kepadatan rata-rata <span class="kpi-icon">↗</span></div><strong>—</strong><small>Jiwa per km²</small></div>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head"><div><div class="eyebrow">Overview</div><h2>Surabaya dalam angka</h2></div></div>
+      <div class="home-grid">
+        <div class="panel">
+          <div class="panel-head"><div><h3>Wilayah dengan kepadatan tertinggi</h3><small>Perbandingan antar kecamatan</small></div><a class="btn small secondary" href="#statsPage">Analisis ↗</a></div>
+          <div class="chart-box"><canvas id="homeDensityChart"></canvas></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div><h3>Insight singkat</h3><small>Terbentuk otomatis dari data</small></div></div>
+          <div class="insight-list" id="homeInsights"><div class="loading">Menyiapkan insight…</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="background:#edf4f3">
+    <div class="container">
+      <div class="section-head"><div><div class="eyebrow">Explore the portal</div><h2>Satu portal, banyak perspektif.</h2></div></div>
+      <div class="feature-grid">
+        <div class="feature"><div class="symbol">⌖</div><h3>Peta interaktif</h3><p>Aktifkan layer, telusuri aset tanah, pilih kecamatan, dan temukan fasilitas publik di sekitar titik pilihan.</p></div>
+        <div class="feature"><div class="symbol">▥</div><h3>Analisis wilayah</h3><p>Bandingkan kepadatan penduduk dan jumlah aset melalui grafik yang terhubung dengan data peta.</p></div>
+        <div class="feature"><div class="symbol">⇩</div><h3>Data terbuka</h3><p>Lihat metadata, sumber, tahun data, dan unduh dataset yang tersedia dalam format GeoJSON maupun CSV.</p></div>
+      </div>
+    </div>
+  </section>
+</section>
+
+<section class="page" id="mapPage">
+  <div class="map-shell">
+    <aside class="sidebar">
+      <div class="sidebar-title"><div><div class="eyebrow">Map explorer</div><h3>Kontrol peta</h3></div><button class="btn small outline" id="resetMap">Reset</button></div>
+      <div class="side-section">
+        <div class="side-label">Tampilan tematik</div>
+        <select class="control" id="themeSelect"><option value="density">Kepadatan penduduk</option><option value="assets">Jumlah aset tanah</option><option value="fac">Jumlah fasilitas publik</option><option value="plain">Wilayah (warna per kecamatan)</option></select>
+        <div class="side-label" style="margin-top:12px">Layer peta</div>
+        <label class="checkline"><input type="checkbox" id="layerKec" checked> Batas kecamatan</label>
+        <label class="checkline"><input type="checkbox" id="layerKel"> Batas kelurahan</label>
+        <label class="checkline"><input type="checkbox" id="layerAset" checked> Bidang / aset tanah</label>
+      </div>
+      <div class="side-section">
+        <div class="side-label">Filter aset <small id="assetCount">— fitur</small></div>
+        <select class="control" id="filterKec"><option value="">Semua kecamatan</option></select>
+        <select class="control" id="filterKeg"><option value="">Semua kegiatan</option></select>
+        <select class="control" id="filterYear" hidden><option value="">Semua tahun</option></select>
+        <div class="side-buttons"><button class="btn small" id="applyFilter">Terapkan filter</button><button class="btn small outline" id="clearFilter">Hapus</button></div>
+      </div>
+      <div class="side-section">
+        <div class="side-label">Fasilitas publik <small>OpenStreetMap</small></div>
+        <div id="osmChecks">
+          <label class="checkline"><input type="checkbox" data-osm="Pendidikan"><span class="color-dot" style="background:#3276d2"></span> Pendidikan</label>
+          <label class="checkline"><input type="checkbox" data-osm="Kesehatan"><span class="color-dot" style="background:#e45d72"></span> Kesehatan</label>
+          <label class="checkline"><input type="checkbox" data-osm="Tempat ibadah"><span class="color-dot" style="background:#8b6bd6"></span> Tempat ibadah</label>
+          <label class="checkline"><input type="checkbox" data-osm="Taman & olahraga"><span class="color-dot" style="background:#2eaa78"></span> Taman & olahraga</label>
+          <label class="checkline"><input type="checkbox" data-osm="Transportasi"><span class="color-dot" style="background:#e6a33e"></span> Transportasi</label>
+          <label class="checkline"><input type="checkbox" data-osm="Layanan publik"><span class="color-dot" style="background:#667985"></span> Layanan publik</label>
+          <label class="checkline"><input type="checkbox" data-osm="Ekonomi"><span class="color-dot" style="background:#cf6ba6"></span> Ekonomi</label>
+        </div>
+        <div class="loading" id="osmStatus">Memuat data fasilitas…</div><div class="side-buttons" style="margin-top:10px"><button class="btn small" id="facGeo">Unduh GeoJSON</button><button class="btn small outline" id="facCsv">Unduh CSV</button></div><small class="muted" id="facInfo">Mengikuti kecamatan dan kategori yang dipilih.</small>
+      </div>
+      <div class="side-section">
+        <div class="side-label">Cari fasilitas di sekitar titik</div>
+        <select class="control" id="radiusSelect"><option value="0">Nonaktif</option><option value="500">Radius 500 meter</option><option value="1000">Radius 1 kilometer</option><option value="2000">Radius 2 kilometer</option><option value="5000">Radius 5 kilometer</option></select>
+        <small class="muted">Pilih radius, lalu klik lokasi pada peta.</small>
+        <div id="radiusResults" class="result-list"></div>
+      </div>
+      <div class="side-section">
+        <div class="side-label">Unduh aset (hasil filter)</div>
+        <div class="side-buttons"><button class="btn small" id="downloadFiltered">GeoJSON</button><button class="btn small outline" id="downloadFilteredCsv">CSV</button></div>
+      </div>
+    </aside>
+    <div class="map-area">
+      <div id="map"></div>
+      <div class="map-toolbar">
+        <div class="map-search"><span>⌕</span><input id="mapSearch" list="searchSuggestions" placeholder="Cari kecamatan, aset, atau fasilitas…"><datalist id="searchSuggestions"></datalist></div>
+        <div class="map-tools"><button id="baseStreet">Peta jalan</button><button id="baseSatellite">Satelit</button><button id="fitSurabaya">◎</button></div>
+      </div>
+      <div class="map-legend" id="mapLegend"><b>Kepadatan penduduk</b><div class="legend-row"><i class="legend-swatch" style="background:#d8f0e9"></i> Rendah</div><div class="legend-row"><i class="legend-swatch" style="background:#70c9b5"></i> Sedang</div><div class="legend-row"><i class="legend-swatch" style="background:#087e75"></i> Tinggi</div></div>
+      <div class="map-status" id="mapStatus">Menyiapkan peta…</div>
+      <aside class="detail-panel" id="detailPanel"></aside>
+    </div>
+  </div>
+</section>
+
+<section class="page content-page" id="statsPage">
+  <div class="container">
+    <div class="page-heading"><div class="eyebrow">Spatial analytics</div><h2>Analisis & statistik wilayah</h2></div>
+    <div class="stat-grid">
+      <div class="panel"><div class="panel-head"><div><h3>Kepadatan penduduk per kecamatan</h3><small>Jiwa/km² · data sesuai atribut GeoJSON</small></div></div><div class="chart-box tall"><canvas id="densityChart"></canvas></div></div>
+      <div class="panel"><div class="panel-head"><div><h3>Jumlah aset per kecamatan</h3><small>Jumlah fitur aset tanah</small></div></div><div class="chart-box tall"><canvas id="assetKecChart"></canvas></div></div>
+      <div class="panel"><div class="panel-head"><div><h3>Aset menurut kegiatan</h3><small>Komposisi kategori kegiatan</small></div></div><div class="chart-box"><canvas id="activityChart"></canvas></div></div>
+      <div class="panel"><div class="panel-head"><div><h3>Luas aset terbesar</h3><small>10 kecamatan, m² sertifikat, 2023</small></div></div><div class="chart-box"><canvas id="yearChart"></canvas></div></div><div class="panel" style="grid-column:1/-1"><div class="panel-head"><h3>Fasilitas publik per kategori</h3></div><div class="chart-box"><canvas id="facChart"></canvas></div></div>
+    </div>
+    
+  </div>
+</section>
+
+<section class="page content-page" id="dataPage">
+  <div class="container">
+    <div class="page-heading"><div class="eyebrow">Open geospatial data</div><h2>Katalog data & metadata</h2></div>
+    <div id="datasetCatalog"><div class="loading">Memuat katalog…</div></div>
+    
+    <div class="panel">
+      <div class="panel-head"><div><h3>Struktur atribut</h3><small>Kolom Terisi menunjukkan persen fitur yang atributnya tidak kosong. Atribut fasilitas yang terisi kurang dari 3% tidak ditampilkan.</small></div></div>
+      <div class="table-wrap"><table class="data-table" id="fieldTable"><thead><tr><th>Dataset</th><th>Atribut</th><th>Keterangan</th><th>Tipe</th><th>Terisi</th><th>Contoh isi</th></tr></thead><tbody><tr><td colspan="3">Menunggu data…</td></tr></tbody></table></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="footer"><div class="container footer-inner"><div><b>SURABAYA SPATIAL</b><br>Portal eksplorasi data geospasial Kota Surabaya.</div><div>Basemap © OpenStreetMap contributors · Fasilitas publik © OpenStreetMap contributors</div><div>Data aset tanah berupa sampel untuk keperluan akademik; bersifat informatif dan bukan data resmi status hukum bidang tanah. Layer WMS GeoServer aktif hanya pada versi lokal.</div><div>Spatial data for a better perspective. · build 13 Des 20.00</div></div></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const fmt = n => Number(n).toLocaleString("id-ID",{maximumFractionDigits:2});
+const esc = s => String(s ?? "-").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const COLORS = {Pendidikan:"#3276d2",Kesehatan:"#e45d72","Tempat ibadah":"#8b6bd6","Taman & olahraga":"#2eaa78",Transportasi:"#e6a33e","Layanan publik":"#667985",Ekonomi:"#cf6ba6"};
+const OSM_QUERIES = {
+ "Pendidikan":'[amenity~"^(kindergarten|school|college|university|library)$"]',
+ "Kesehatan":'[amenity~"^(hospital|clinic|doctors|dentist|pharmacy)$"]',
+ "Tempat ibadah":'[amenity=place_of_worship]',
+ "Taman & olahraga":'[leisure~"^(park|playground|pitch|sports_centre|stadium)$"]',
+ "Transportasi":'[amenity~"^(bus_station|bus_stop|parking|fuel)$"]',
+ "Layanan publik":'[amenity~"^(police|fire_station|townhall|community_centre)$"]',
+ "Ekonomi":'[amenity~"^(marketplace|bank|atm)$"]'
+};
+const OVERPASS = ["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"];
+let A=null,K=null,KL=null,map=null,kecLayer=null,kelLayer=null,asetLayer=null,baseStreet=null,baseSat=null;
+let filteredAssets=[],osmData={},osmLayers={},radiusCircle=null,searchMarker=null,selectedPoint=null,charts={},boundsAll=null;
+const SURABAYA_BBOX = "-7.36,112.59,-7.18,112.86";
+const PALETTE = ["#e0f2eb","#b7e3d7","#7bc9b7","#35a99a","#087e75"];
+
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove("show"),2600)}
+function go(page){location.hash=page}
+function route(){
+ const page=(location.hash||"#home").slice(1);
+ const valid=["home","mapPage","statsPage","dataPage"].includes(page)?page:"home";
+ document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===valid));
+ document.querySelectorAll(".navlinks a").forEach(a=>a.classList.toggle("active",a.dataset.page===valid));
+ $("navlinks").classList.remove("show");
+ if(valid==="mapPage"&&map)setTimeout(()=>map.invalidateSize(),100);
+}
+window.addEventListener("hashchange",route);
+$("mobileMenu").addEventListener("click",()=>$("navlinks").classList.toggle("show"));
+document.querySelectorAll(".navlinks a").forEach(a=>a.addEventListener("click",()=>{}));
+
+const LOCAL=["localhost","127.0.0.1"].includes(location.hostname)&&location.port==="8001";
+const API="http://localhost:8001/api/",DATA=LOCAL?{aset:API+"aset",kec:API+"kecamatan",kel:API+"kelurahan",fas:API+"fasilitas"}:{aset:"data/aset.geojson",kec:"data/kecamatan.geojson",kel:"data/kelurahan.geojson",fas:"data/fasilitas.geojson"};
+async function loadData(){
+ try{
+  const urls=[DATA.aset,DATA.kec,DATA.kel];
+  const responses=await Promise.all(urls.map(u=>fetch(u)));
+  if(responses.some(r=>!r.ok))throw new Error("Salah satu file GeoJSON tidak ditemukan.");
+  [A,K,KL]=await Promise.all(responses.map(r=>r.json()));
+  if(!A.features||!K.features||!KL.features)throw new Error("Format GeoJSON harus berupa FeatureCollection.");
+  initializePortal();
+ }catch(err){
+  console.error(err);
+  $("homeKpis").innerHTML=`<div class="panel" style="grid-column:1/-1"><b>Data belum berhasil dimuat.</b><p class="muted">Pastikan file tersedia pada folder <code>data</code> dan halaman dijalankan melalui server lokal, bukan dibuka langsung sebagai file.</p><small>${esc(err.message)}</small></div>`;
+  $("mapStatus").textContent="Data belum dimuat";
+  $("datasetCatalog").innerHTML=``;
+ }
+}
+function prop(feature,...keys){
+ const p=feature?.properties||{};
+ for(const k of keys){if(p[k]!==undefined&&p[k]!==null&&p[k]!=="")return p[k]}
+ return null;
+}
+function numeric(v){if(v===null||v===undefined||v==="")return null;const n=Number(String(v).replace(",", "."));return Number.isFinite(n)?n:null}
+function getDensity(f){return numeric(prop(f,"kepadatan","kepadatan_jiwa_km2","kepadatan_penduduk","density"))}
+function getName(f){return prop(f,"nama","NAMOBJ","kecamatan","WADMKC","name")||"Tanpa nama"}
+function getAssetKec(f){return prop(f,"kecamatan","nama_kecamatan","WADMKC")||"Tidak diketahui"}
+function getAssetActivity(f){return prop(f,"kegiatan","jenis_kegiatan","peruntukan")||"Tidak diketahui"}
+function getAssetYear(f){return prop(f,"tahun","tahun_terbit","year")||"Tidak diketahui"}
+function getCoords(feature){
+ try{const b=L.geoJSON(feature).getBounds();if(b.isValid()){const c=b.getCenter();return [c.lat,c.lng]}}catch(e){}
+ return [-7.275,112.73];
+}
+function pointInRing(point,ring){
+ const [x,y]=point;let inside=false;
+ for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+  const [xi,yi]=ring[i],[xj,yj]=ring[j];
+  const intersect=((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi);
+  if(intersect)inside=!inside;
+ }
+ return inside;
+}
+function pointInFeature(lon,lat,f){
+ const g=f.geometry;if(!g)return false;
+ const polys=g.type==="Polygon"?[g.coordinates]:g.type==="MultiPolygon"?g.coordinates:[];
+ return polys.some(poly=>poly.length&&pointInRing([lon,lat],poly[0])&&!poly.slice(1).some(h=>pointInRing([lon,lat],h)));
+}
+function findKecamatan(lon,lat){return K.features.find(f=>pointInFeature(lon,lat,f))||null}
+function countAssetsByKec(){
+ const counts={};A.features.forEach(f=>{const k=getAssetKec(f);counts[k]=(counts[k]||0)+1});return counts;
+}
+function initializePortal(){
+ const assetCounts=countAssetsByKec();
+ $("heroAsset").textContent=fmt(A.features.length);
+ $("heroKec").textContent=fmt(K.features.length);
+ const densities=K.features.map(getDensity).filter(v=>v!==null);
+ const avg=densities.length?densities.reduce((a,b)=>a+b,0)/densities.length:null;
+ $("homeKpis").innerHTML=[
+  [fmt(A.features.length),"Fitur aset tanah","⌖"],
+  [fmt(K.features.length),"Kecamatan","▦"],
+  [fmt(KL.features.length),"Kelurahan","⌗"],
+  [avg===null?"—":fmt(Math.round(avg)),"Rata-rata kepadatan · jiwa/km²","↗"]
+ ].map(([v,l,i])=>`<div class="kpi"><div class="kpi-top">${l}<span class="kpi-icon">${i}</span></div><strong>${v}</strong><small>Data dari GeoJSON portal</small></div>`).join("");
+ filteredAssets=A.features.slice();
+ populateFilters();buildMap();buildHomeInsights(assetCounts);buildCharts(assetCounts);buildCatalog();
+ $("mapStatus").textContent=`${fmt(A.features.length)} aset · ${fmt(K.features.length)} kecamatan`;
+ $("assetCount").textContent=`${fmt(A.features.length)} fitur`;
+ $("fieldTable").tBodies[0].innerHTML=fieldRows();loadFasilitas();
+}
+function populateFilters(){
+ const fill=(id,values,label)=>{const el=$(id);el.innerHTML=`<option value="">${label}</option>`+[...new Set(values.filter(v=>v!==null&&v!==""))].sort((a,b)=>String(a).localeCompare(String(b),"id")).map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("")};
+ fill("filterKec",A.features.map(getAssetKec),"Semua kecamatan");
+ fill("filterKeg",A.features.map(getAssetActivity),"Semua kegiatan");
+ fill("filterYear",A.features.map(getAssetYear),"Semua tahun");
+}
+function buildMap(){
+ map=L.map("map",{zoomControl:true}).setView([-7.275,112.73],11);
+ baseStreet=L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:20,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'});
+ baseSat=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Tiles © Esri"});
+ baseStreet.addTo(map);L.control.scale({metric:true,imperial:false}).addTo(map);
+ const wms=LOCAL?L.tileLayer.wms("http://localhost:8080/geoserver/sby/wms",{layers:"sby:batas_kecamatan,sby:v_aset",format:"image/png",transparent:true,opacity:.85,attribution:"GeoServer WMS"}):L.layerGroup();
+ const wc=L.control({position:"topright"});wc.onAdd=()=>{const d=L.DomUtil.create("div");d.style.cssText="background:#fff;padding:6px 10px;margin-top:84px;font:700 12px sans-serif;border:2px solid #111;border-radius:8px";d.innerHTML='<label><input type="checkbox" checked> Layer GeoServer (WMS)</label>';L.DomEvent.disableClickPropagation(d);d.querySelector("input").onchange=e=>e.target.checked?wms.addTo(map):wms.remove();return d};if(LOCAL){wc.addTo(map);wms.addTo(map)}
+ map.createPane("kel").style.zIndex=450;map.createPane("aset").style.zIndex=460;
+ kecLayer=L.geoJSON(K,{style:styleKecamatan,onEachFeature:(f,l)=>{
+  l.bindTooltip(getName(f),{sticky:true});
+  l.bindPopup(()=>safe(()=>kecPopup(f)),{closeButton:false,maxWidth:270});
+ }}).addTo(map);
+ kelLayer=L.geoJSON(KL,{pane:"kel",style:styleKel,onEachFeature:(f,l)=>{l.bindTooltip(getName(f)+" · Kec. "+(f.properties.kecamatan||"-"),{sticky:true});l.bindPopup(()=>safe(()=>kelPopup(f)),{closeButton:false,maxWidth:270})}});
+ asetLayer=L.geoJSON(null,{pane:"aset",style:{color:"#0050ff",weight:3.5,opacity:1,fillOpacity:.3},onEachFeature:(f,l)=>{l.bindTooltip("Aset #"+(prop(f,"id","ID","fid")??"-")+" · "+getAssetActivity(f),{sticky:true});l.bindPopup(()=>safe(()=>asetPopup(f)),{closeButton:false,maxWidth:270});l.on("click",e=>L.DomEvent.stopPropagation(e))}}).addTo(map);
+ applyFilters();
+ boundsAll=kecLayer.getBounds();
+ if(boundsAll.isValid())map.fitBounds(boundsAll.pad(.04));
+ map.on("click",e=>{if(Number($("radiusSelect").value)>0){selectedPoint=e.latlng;updateRadius()}else if(map.hasLayer(wms)&&!map.hasLayer(kecLayer)&&!map.hasLayer(asetLayer))wmsInfo(e)});
+ let wmsSeq=0,wmsTimer=null;const wmsTip=L.tooltip({direction:"top",offset:[0,-6]});
+ const wmsSolo=()=>map.hasLayer(wms)&&!map.hasLayer(kecLayer)&&!map.hasLayer(kelLayer)&&!map.hasLayer(asetLayer);
+ map.on("mousemove",e=>{clearTimeout(wmsTimer);if(!wmsSolo()){wmsSeq++;map.closeTooltip(wmsTip);return}
+  const my=++wmsSeq;wmsTimer=setTimeout(()=>wmsQuery(e.latlng,3).then(j=>{if(my!==wmsSeq||!wmsSolo())return;
+   const f=(j.features||[]).map(x=>{const p=x.properties||{},t=String(x.id||"").split(".")[0];return t==="v_aset"?"Aset #"+(p.id??"-")+" · "+(p.kegiatan||""):(p.nama||p.kecamatan||t)}).filter(Boolean);
+   if(f.length)map.openTooltip(wmsTip.setContent([...new Set(f)].join("<br>")).setLatLng(e.latlng));else map.closeTooltip(wmsTip)}).catch(()=>{}),180)});
+ map.on("mouseout",()=>{wmsSeq++;map.closeTooltip(wmsTip)});
+
+ $("layerKec").addEventListener("change",e=>toggleLayer(kecLayer,e.target.checked));
+ $("layerKel").addEventListener("change",e=>toggleLayer(kelLayer,e.target.checked));
+ $("layerAset").addEventListener("change",e=>toggleLayer(asetLayer,e.target.checked));
+ $("themeSelect").addEventListener("change",updateTheme);
+ $("applyFilter").addEventListener("click",applyFilters);["filterKec","filterKeg"].forEach(i=>$(i).addEventListener("change",applyFilters));
+ $("clearFilter").addEventListener("click",()=>{$("filterKec").value="";$("filterKeg").value="";$("filterYear").value="";applyFilters()});
+ $("resetMap").addEventListener("click",resetMap);
+ $("baseStreet").addEventListener("click",()=>{map.removeLayer(baseSat);baseStreet.addTo(map)});
+ $("baseSatellite").addEventListener("click",()=>{map.removeLayer(baseStreet);baseSat.addTo(map)});
+ $("fitSurabaya").addEventListener("click",()=>{if(boundsAll)map.fitBounds(boundsAll.pad(.04))});
+ $("radiusSelect").addEventListener("change",()=>{selectedPoint=null;if(radiusCircle){map.removeLayer(radiusCircle);radiusCircle=null}$("radiusResults").innerHTML="";if(Number($("radiusSelect").value)>0)toast("Klik titik pada peta untuk mencari fasilitas di sekitarnya.")});
+ $("mapSearch").addEventListener("change",searchMap);
+ document.querySelectorAll("[data-osm]").forEach(el=>el.addEventListener("change",()=>toggleOsm(el.dataset.osm,el.checked)));
+ $("downloadFiltered").addEventListener("click",()=>downloadGeoJSON("aset_tanah_hasil_filter.geojson",filteredAssets));
+ $("downloadFilteredCsv").addEventListener("click",()=>downloadCSV("aset_tanah_hasil_filter.csv",filteredAssets));
+}
+const IKON={"Pendidikan":"🎓","Kesehatan":"🏥","Tempat ibadah":"🕌","Taman & olahraga":"🌳","Transportasi":"🚌","Layanan publik":"🏛️","Ekonomi":"🛒"},fotoCache={};
+function fasPilihan(){const k=$("filterKec").value,on=[...document.querySelectorAll("[data-osm]")].filter(e=>e.checked).map(e=>e.dataset.osm),kat=on.length?on:Object.keys(COLORS);
+ const fs=kat.flatMap(c=>osmData[c]||[]).filter(o=>!k||o.kec===k).map(o=>{const t=o.tags||{};return{type:"Feature",geometry:{type:"Point",coordinates:[o.lon,o.lat]},properties:{osm_id:o.id,nama:t.name||null,kategori:o.category,jenis:t.amenity||t.leisure||t.shop||t.highway||t.railway||null,alamat:[t["addr:street"],t["addr:housenumber"]].filter(Boolean).join(" ")||null,telepon:t.phone||null,kecamatan:o.kec}}});
+ return{fs,nama:"fasilitas_"+(k||"surabaya").toLowerCase().replace(/\s+/g,"_")+(on.length?"_"+on.length+"kategori":"_semua")}}
+$("facGeo").onclick=()=>{const r=fasPilihan();downloadGeoJSON(r.nama+".geojson",r.fs)};
+$("facCsv").onclick=()=>{const r=fasPilihan();downloadCSV(r.nama+".csv",r.fs)};
+async function fotoFasilitas(o){const t=o.tags||{},c=t.image||t.wikimedia_commons,n=t.name;
+ if(c&&String(c).startsWith("https://"))return c;if(c&&String(c).startsWith("File:"))return"https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(String(c).slice(5))+"?width=600";
+ if(!n)return null;if(n in fotoCache)return fotoCache[n];let u=null;
+ try{const r=await fetch("https://id.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch="+encodeURIComponent(n+" Surabaya")+"&gsrlimit=1&prop=pageimages&piprop=thumbnail&pithumbsize=600&format=json&origin=*"),d=await r.json(),pg=Object.values(d.query?.pages||{})[0];
+  if(pg?.thumbnail){const a=pg.title.toLowerCase(),b=n.toLowerCase();if(a.includes(b)||b.includes(a))u=pg.thumbnail.source}}catch(e){}
+ return fotoCache[n]=u}
+function popBox(warna,ikon,judul,pill,baris,tombol){const d=document.createElement("div");d.className="pop";
+ d.innerHTML=`<div class="pop-img" style="background:linear-gradient(135deg,${warna},#171329)">${ikon}</div><div class="pop-body"><span class="pill">${esc(pill)}</span><h4>${esc(judul)}</h4>${baris.filter(r=>r[1]!==null&&r[1]!==undefined&&r[1]!=="").map(r=>`<div class="pop-row"><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join("")}<div class="pop-act">${tombol}</div></div>`;return d}
+function facPopup(o){const t=o.tags||{},ll=[o.lat,o.lon],q=encodeURIComponent((t.name||o.category)+" Surabaya");
+ const d=popBox(COLORS[o.category],IKON[o.category]||"📍",t.name||"Fasilitas tanpa nama",o.category,[["Jenis",t.amenity||t.leisure||t.shop||t.highway||t.railway],["Alamat",[t["addr:street"],t["addr:housenumber"]].filter(Boolean).join(" ")],["Kecamatan",o.kec],["Jam buka",t.opening_hours]],
+  `<a class="btn small" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${ll[0]},${ll[1]}">Rute ↗</a><a class="btn small outline" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${q}">Foto di Google ↗</a><button class="btn small outline" data-d>Detail</button>`);
+ d.querySelector("[data-d]").onclick=()=>{map.closePopup();showFacility(o)};
+ fotoFasilitas(o).then(u=>{if(u){const i=d.querySelector(".pop-img");i.style.background=`center/cover url("${u}")`;i.textContent=""}});return d}
+function wmsQuery(ll,n){const b=map.getBounds(),c=map.options.crs,sw=c.project(b.getSouthWest()),ne=c.project(b.getNorthEast()),sz=map.getSize(),pt=map.latLngToContainerPoint(ll),L2="sby:batas_kecamatan,sby:v_aset";
+ return fetch("http://localhost:8080/geoserver/sby/wms?"+new URLSearchParams({service:"WMS",version:"1.1.1",request:"GetFeatureInfo",layers:L2,query_layers:L2,styles:"",srs:"EPSG:3857",bbox:[sw.x,sw.y,ne.x,ne.y].join(","),width:sz.x,height:sz.y,x:Math.round(pt.x),y:Math.round(pt.y),info_format:"application/json",feature_count:n||5})).then(r=>r.json())}
+function wmsInfo(e){wmsQuery(e.latlng,5).then(j=>{const f=j.features||[],rows=f.length?f.map(x=>[String(x.id||"").split(".")[0],Object.entries(x.properties||{}).filter(([k,v])=>v!=null&&k!=="geom").slice(0,6).map(([k,v])=>k+": "+v).join(" · ")]):[["Hasil","Tidak ada objek di titik ini"]];
+  L.popup({maxWidth:300}).setLatLng(e.latlng).setContent(popBox("#0d9488","🗺️","Layer GeoServer (WMS)","GetFeatureInfo",rows,"")).openOn(map)}).catch(err=>console.error(err))}
+function safe(fn){try{return fn()}catch(e){console.error(e);const d=document.createElement("div");d.style.padding="10px";d.textContent="Info gagal dimuat: "+e.message;return d}}
+function kelPopup(f){const n=getName(f),kc=f.properties.kecamatan||"-",jml=A.features.filter(x=>prop(x,"kelurahan")===n&&getAssetKec(x)===kc).length,kf=K.features.find(x=>getName(x)===kc);
+ const d=popBox("#7c5cff","🏘️",n,"Kelurahan",[["Kecamatan",kc],["Kepadatan kecamatan",kf&&getDensity(kf)!==null?fmt(getDensity(kf))+" jiwa/km²":null],["Aset tanah",fmt(jml)]],(kf?`<button class="btn small" data-d>Lihat kecamatan</button>`:"")+gl("Kelurahan "+n,getCoords(f)));
+ const b=d.querySelector("[data-d]");if(b)b.onclick=()=>{map.closePopup();showKecamatan(kf)};return d}
+function kecPopup(f){const n=getName(f),dn=getDensity(f),rank=dn===null?null:1+K.features.filter(x=>getDensity(x)>dn).length;
+ const d=popBox("#ff9a3d","🏙️",n,"Kecamatan",[["Kepadatan",dn===null?null:fmt(dn)+" jiwa/km²"],["Peringkat padat",rank?`#${rank} dari ${K.features.length}`:null],["Luas",prop(f,"luas_km2")?fmt(prop(f,"luas_km2"))+" km²":null],["Aset tanah",fmt(countAssetsByKec()[n]||0)],["Fasilitas",fmt(nilai(f,"fac"))]],`<button class="btn small" data-d>Detail lengkap</button>${gl(n+" kecamatan",getCoords(f))}`);
+ d.querySelector("[data-d]").onclick=()=>{map.closePopup();showKecamatan(f)};return d}
+function asetPopup(f){const d=popBox("#0050ff","📐","Aset #"+(prop(f,"id","ID","fid")??"-"),"Aset tanah",[["Kegiatan",getAssetActivity(f)],["Tahun",getAssetYear(f)],["Kelurahan",prop(f,"kelurahan")],["Kecamatan",getAssetKec(f)],["Luas SBD",prop(f,"luas_sbd_m2")?fmt(prop(f,"luas_sbd_m2"))+" m²":null],["Luas sertifikat",prop(f,"luas_sert_m2")?fmt(prop(f,"luas_sert_m2"))+" m²":null],["Terbit",prop(f,"terbit_sert")]],`<button class="btn small" data-d>Detail lengkap</button>${gl("aset tanah "+getAssetKec(f),getCoords(f))}`);
+ d.querySelector("[data-d]").onclick=()=>{map.closePopup();showAsset(f)};return d}
+function toggleLayer(layer,on){if(!map)return;if(on)layer.addTo(map);else map.removeLayer(layer)}
+const TEMA={density:["Kepadatan penduduk 2024 (jiwa/km²)",["#fff1e0","#ffc98a","#ff9a3d","#e8590c","#8f2d00"]],assets:["Jumlah aset tanah (hasil filter)",["#f4eaff","#d9b8ff","#b57bff","#8a3dff","#4a14a8"]],fac:["Jumlah fasilitas publik",["#e0fbf6","#9eeedd","#3fd5b8","#0f9e86","#06584d"]]};
+const aneka=i=>`hsl(${(i*137)%360} 85% 58%)`;
+function nilai(f,mode){const n=getName(f);return mode==="density"?getDensity(f):mode==="fac"?Object.values(osmData).flat().filter(o=>o.kec===n).length:filteredAssets.filter(a=>getAssetKec(a)===n).length}
+function batas(mode){const v=K.features.map(f=>nilai(f,mode)).filter(x=>x!==null).sort((a,b)=>a-b);return[0,1,2,3,4,5].map(i=>v[Math.round(i*(v.length-1)/5)])}
+function warnaKelas(v,mode){if(v===null)return"#bbb";const b=batas(mode);let i=0;while(i<4&&v>b[i+1])i++;return TEMA[mode][1][i]}
+function colorDensity(v){return warnaKelas(v,"density")}
+function styleKel(f){const kf=K.features.find(x=>getName(x)===f.properties.kecamatan);return{color:"#1b1340",weight:1.2,opacity:.95,fillOpacity:kf?.78:0,fillColor:kf?styleKecamatan(kf).fillColor:"#ccc"}}
+function gl(nama,c){const q=encodeURIComponent(nama+" Surabaya");return c?`<a class="btn small outline" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${c[0]},${c[1]}">Rute ↗</a><a class="btn small outline" target="_blank" rel="noopener" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${c[0]},${c[1]}">Street View ↗</a><a class="btn small outline" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${q}">Foto di Google ↗</a>`:""}
+function styleKecamatan(f){const m=$("themeSelect").value;return{color:"#171329",weight:1.5,fillOpacity:.82,fillColor:m==="plain"?aneka(K.features.indexOf(f)):warnaKelas(nilai(f,m),m)}}
+function updateTheme(){
+ kecLayer.setStyle(styleKecamatan);if(typeof kelLayer!=="undefined"&&kelLayer)kelLayer.setStyle(styleKel);const m=$("themeSelect").value;
+ const row=(c,t)=>`<div class="legend-row"><i class="legend-swatch" style="background:${c}"></i>${t}</div>`;
+ if(m==="plain"){$("mapLegend").innerHTML="<b>Wilayah kecamatan</b>"+row("linear-gradient(90deg,#f33,#3d3,#33f)","Satu warna untuk tiap kecamatan");return}
+ const b=batas(m);$("mapLegend").innerHTML=`<b>${TEMA[m][0]}</b>`+TEMA[m][1].map((c,i)=>row(c,i?`&gt; ${fmt(b[i])} – ${fmt(b[i+1])}`:`${fmt(b[0])} – ${fmt(b[1])}`)).join("")+`<small style="display:block;margin-top:6px;font-size:10px">Kelurahan mengikuti nilai kecamatan induknya (data kepadatan hanya tersedia per kecamatan).</small>`;
+}
+function applyFilters(){
+ const k=$("filterKec").value,g=$("filterKeg").value,y=$("filterYear").value;
+ filteredAssets=A.features.filter(f=>(!k||getAssetKec(f)===k)&&(!g||String(getAssetActivity(f))===g)&&(!y||String(getAssetYear(f))===y));
+ asetLayer.clearLayers().addData(filteredAssets);
+ const ada=new Set(filteredAssets.map(getAssetKec));
+ const pilih=K.features.filter(f=>k?getName(f)===k:!g||ada.has(getName(f)));
+ kecLayer.clearLayers().addData({type:"FeatureCollection",features:pilih});
+ kelLayer.clearLayers().addData(!k&&!g?KL:{type:"FeatureCollection",features:KL.features.filter(f=>{const c=getCoords(f),h=findKecamatan(c[1],c[0]);return h&&pilih.includes(h)})});
+ updateTheme();drawOsm();
+ if((k||g)&&pilih.length)map.fitBounds(kecLayer.getBounds().pad(.05));
+ $("assetCount").textContent=`${fmt(filteredAssets.length)} / ${fmt(A.features.length)} fitur`;
+ $("mapStatus").textContent=`${fmt(filteredAssets.length)} aset ditampilkan`;
+}
+function resetMap(){
+ $("filterKec").value="";$("filterKeg").value="";$("filterYear").value="";$("themeSelect").value="density";$("radiusSelect").value="0";
+ selectedPoint=null;if(radiusCircle)map.removeLayer(radiusCircle);radiusCircle=null;
+ $("radiusResults").innerHTML="";applyFilters();updateTheme();closeDetail();if(boundsAll)map.fitBounds(boundsAll.pad(.04));
+}
+function showDetail(title,category,rows,latlng,extraHtml=""){
+ const panel=$("detailPanel");const ll=latlng||[-7.275,112.73];
+ panel.innerHTML=`<div class="detail-cover"><div class="no-photo">⌖</div><button class="detail-close" aria-label="Tutup">×</button></div><div class="detail-body"><h3>${esc(title)}</h3><span class="pill">${esc(category)}</span>${extraHtml}<table class="detail-table">${rows.filter(r=>r[1]!==null&&r[1]!==undefined&&r[1]!=="").map(r=>`<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td></tr>`).join("")}</table><div class="detail-actions"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${ll[0]},${ll[1]}">Petunjuk arah ↗</a><a class="btn secondary" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=${ll[0]}&mlon=${ll[1]}#map=18/${ll[0]}/${ll[1]}">Lihat OSM ↗</a><button class="btn outline" id="copyCoord">Salin koordinat</button><button class="btn outline" id="zoomFeature">Zoom lokasi</button></div></div>`;
+ panel.classList.add("open");
+ panel.querySelector(".detail-close").onclick=closeDetail;
+ panel.querySelector("#copyCoord").onclick=()=>{navigator.clipboard?.writeText(`${ll[0]}, ${ll[1]}`).then(()=>toast("Koordinat disalin")).catch(()=>toast("Tidak dapat menyalin koordinat"))};
+ panel.querySelector("#zoomFeature").onclick=()=>map.setView(ll,17);
+ map.setView(ll,Math.max(map.getZoom(),14));
+}
+function closeDetail(){$("detailPanel").classList.remove("open")}
+function showKecamatan(f){
+ const p=f.properties||{},c=getCoords(f),name=getName(f),count=countAssetsByKec()[name]||0;
+ showDetail(name,"Wilayah kecamatan",[
+  ["Kepadatan (jiwa/km²)",getDensity(f)===null?null:fmt(getDensity(f))],
+  ["Luas (km²)",prop(f,"luas_km2","luas","area_km2")],
+  ["Jumlah aset",fmt(count)],
+  ["Sumber atribut","GeoJSON kecamatan"]
+ ],c);
+}
+function showAsset(f){
+ const p=f.properties||{},c=getCoords(f);
+ showDetail(`Aset tanah #${prop(f,"id","ID","fid")??"—"}`,"Bidang / aset tanah",[
+  ["Kegiatan",getAssetActivity(f)],["Tahun",getAssetYear(f)],["Kecamatan",getAssetKec(f)],
+  ["Kelurahan",prop(f,"kelurahan","nama_kelurahan","WADMKD")],
+  ["Luas SBD (m²)",prop(f,"luas_sbd_m2","luas_sbd")],
+  ["Luas sertifikat (m²)",prop(f,"luas_sert_m2","luas_sertifikat")],
+  ["Tanggal terbit",prop(f,"terbit_sert","tanggal_terbit")],
+  ["ID fitur",prop(f,"id","ID","fid")]
+ ],c);
+}
+function showFacility(o){
+ const t=o.tags||{},ll=[o.lat,o.lon],name=t.name||"Fasilitas tanpa nama";
+ const address=[t["addr:housenumber"],t["addr:street"],t["addr:suburb"],t["addr:city"]].filter(Boolean).join(", ");
+ const rows=[["Kategori",o.category],["Jenis",t.amenity||t.leisure||t.shop||t.tourism],["Alamat",address],["Telepon",t.phone||t["contact:phone"]],["Situs",t.website||t["contact:website"]],["Jam operasional",t.opening_hours],["Koordinat",`${o.lat.toFixed(6)}, ${o.lon.toFixed(6)}`],["Sumber","OpenStreetMap"],["OSM ID",o.id]];
+ const commons=null;
+ let photo="";
+ if(commons&&String(commons).startsWith("https://"))photo=`<img src="${esc(commons)}" alt="Foto fasilitas" onerror="this.parentElement.innerHTML='<div class=no-photo>⌖</div>'">`;
+ else if(commons&&String(commons).startsWith("File:"))photo=`<img src="https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(String(commons).slice(5))}?width=700" alt="Foto fasilitas" onerror="this.parentElement.innerHTML='<div class=no-photo>⌖</div>'">`;
+ showDetail(name,o.category,rows,ll,"");
+ const cover=$("detailPanel").querySelector(".detail-cover");
+ if(photo)cover.innerHTML=photo+`<button class="detail-close" aria-label="Tutup">×</button>`;
+ cover.querySelector(".detail-close").onclick=closeDetail;
+ fotoFasilitas(o).then(u=>{if(u){cover.innerHTML=`<img src="${esc(u)}" alt="Foto ${esc(name)}" onerror="this.remove()"><button class="detail-close" aria-label="Tutup">×</button>`;cover.querySelector(".detail-close").onclick=closeDetail}});
+}
+function searchMap(){
+ const q=$("mapSearch").value.trim().toLowerCase();if(!q)return;
+ const kec=K.features.find(f=>getName(f).toLowerCase()===q);
+ if(kec){showKecamatan(kec);return}
+ const aset=A.features.find(f=>`aset #${prop(f,"id","ID","fid")??""}`.toLowerCase()===q);
+ if(aset){showAsset(aset);return}
+ const fac=Object.values(osmData).flat().find(o=>(o.tags.name||"").toLowerCase()===q);
+ if(fac){showFacility(fac);return}
+ const partial=K.features.find(f=>getName(f).toLowerCase().includes(q));
+ if(partial){showKecamatan(partial);return}
+ toast("Lokasi belum ditemukan. Coba kata kunci yang lebih spesifik.");
+}
+function buildHomeInsights(assetCounts){
+ const dens=K.features.map(f=>({name:getName(f),value:getDensity(f)})).filter(x=>x.value!==null).sort((a,b)=>b.value-a.value);
+ const topAsset=Object.entries(assetCounts).sort((a,b)=>b[1]-a[1])[0];
+ const topDensity=dens[0],lowDensity=dens[dens.length-1];
+ const items=[
+  ["↗","Kepadatan tertinggi",topDensity?`${topDensity.name} · ${fmt(topDensity.value)} jiwa/km²`:"Atribut kepadatan belum ditemukan."],
+  ["⌖","Aset terbanyak",topAsset?`${topAsset[0]} · ${fmt(topAsset[1])} fitur aset`:"Belum ada data aset."],
+  ["◎","Rentang kepadatan",dens.length?`${fmt(lowDensity.value)}–${fmt(topDensity.value)} jiwa/km²`:"Data kepadatan belum tersedia."]
+ ];
+ $("homeInsights").innerHTML=items.map(([i,t,d])=>`<div class="insight"><div class="insight-icon">${i}</div><div><b>${t}</b><p>${esc(d)}</p></div></div>`).join("");
+}
+function makeChart(id,type,labels,data,label,options={},warna){
+ if(charts[id])charts[id].destroy();
+ const ctx=$(id);if(!ctx)return;
+ charts[id]=new Chart(ctx,{type,data:{labels,datasets:[{label,data,backgroundColor:warna||labels.map((_,i)=>aneka(i)),borderColor:"#171329",borderWidth:1.5,borderRadius:type==="bar"?6:0,fill:type==="line",tension:.35,pointRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:type!=="bar",labels:{font:{family:"DM Sans",size:10}}}},scales:type==="doughnut"?{}:{x:{ticks:{font:{family:"DM Sans",size:9},autoSkip:false,maxRotation:55,minRotation:0},grid:{display:false}},y:{beginAtZero:true,ticks:{font:{family:"DM Sans",size:10}},grid:{color:"#edf1f2"}}},...options}});
+}
+function buildCharts(assetCounts){
+ const dens=K.features.map(f=>({name:getName(f),value:getDensity(f)})).filter(x=>x.value!==null).sort((a,b)=>b.value-a.value);
+ const top=dens.slice(0,8);
+ makeChart("homeDensityChart","bar",top.map(x=>x.name),top.map(x=>x.value),"Jiwa/km²",{indexAxis:"y",plugins:{legend:{display:false}}},top.map(x=>colorDensity(x.value)));
+ makeChart("densityChart","bar",dens.map(x=>x.name),dens.map(x=>x.value),"Jiwa/km²",{indexAxis:"y",plugins:{legend:{display:false}}},dens.map(x=>colorDensity(x.value)));
+ const kec=Object.entries(assetCounts).sort((a,b)=>b[1]-a[1]);
+ makeChart("assetKecChart","bar",kec.map(x=>x[0]),kec.map(x=>x[1]),"Jumlah aset",{indexAxis:"y",plugins:{legend:{display:false}}},"#8b3dff");
+ const act=countBy(A.features,getAssetActivity),years=countBy(A.features,getAssetYear);
+ makeChart("activityChart","doughnut",act.slice(0,9).map(x=>x[0]),act.slice(0,9).map(x=>x[1]),"Jumlah aset");
+ const luas={};A.features.forEach(f=>{const k=getAssetKec(f);luas[k]=(luas[k]||0)+(numeric(prop(f,"luas_sert_m2","luas_sertifikat"))||0)});
+ const L10=Object.entries(luas).sort((a,b)=>b[1]-a[1]).slice(0,10);
+ makeChart("yearChart","polarArea",L10.map(x=>x[0]),L10.map(x=>x[1]),"m²",{scales:{}});
+}
+function countBy(features,fn){const c={};features.forEach(f=>{const k=String(fn(f));c[k]=(c[k]||0)+1});return Object.entries(c).sort((a,b)=>b[1]-a[1])}
+function buildCatalog(){
+ const fas=Object.values(osmData).flat();
+ const set=[["aset","Bidang / aset tanah",A.features,"2023 (periode data)","Data aset dari pengelola portal"],["kecamatan","Kecamatan & kepadatan penduduk",K.features,"2024 (kepadatan)","Data pengelola portal"],["kelurahan","Batas kelurahan",KL.features,"Tidak tercantum","Data pengelola portal"],["osm","Fasilitas publik",fas,"Sesuai tanggal unduh","OpenStreetMap, lisensi ODbL 1.0"]];
+ $("datasetCatalog").innerHTML=set.map(([id,n,fc,th,src])=>{const geo=id==="osm"?"Point":[...new Set(fc.map(f=>f.geometry?.type))].join(", ");let ext="–";if(fc.length&&id!=="osm"){const b=L.geoJSON(fc).getBounds();ext=[b.getWest(),b.getSouth(),b.getEast(),b.getNorth()].map(x=>x.toFixed(3)).join(", ")}
+  return`<div class="dataset-card"><div><h3>${n}</h3><div class="dataset-meta"><span class="tag">${fmt(fc.length)} fitur</span><span class="tag">${geo}</span><span class="tag">Tahun: ${th}</span><span class="tag">WGS84 (EPSG:4326)</span><span class="tag">GeoJSON, CSV</span></div><p style="margin-top:7px">Sumber: ${src}<br>Cakupan (barat, selatan, timur, utara): ${ext}</p></div><div class="download-actions"><button class="btn small" onclick="downloadDataset('${id}','geojson')">GeoJSON ↓</button><button class="btn small outline" onclick="downloadDataset('${id}','csv')">CSV ↓</button></div></div>`}).join("");
+}
+function fieldRows(){
+ const D={id:"Identitas fitur",kegiatan:"Nama kegiatan / ruas",tahun:"Tahun perolehan / registrasi aset",kecamatan:"Nama kecamatan",kelurahan:"Nama kelurahan",luas_sbd_m2:"Luas SBD (m²)",luas_sert_m2:"Luas sertifikat (m²)",terbit_sert:"Tanggal terbit sertifikat",kepadatan:"Jiwa per km²",luas_km2:"Luas wilayah (km²)",jumlah_aset:"Jumlah aset",nama:"Nama wilayah",name:"Nama fasilitas",kategori:"Kategori fasilitas",osm_id:"ID objek OSM",amenity:"Jenis fasilitas",opening_hours:"Jam operasional"};
+ const fas=Object.values(osmData).flat().map(o=>({properties:o.tags}));
+ return[["Aset tanah",A.features],["Kecamatan",K.features],["Kelurahan",KL.features],["Fasilitas",fas]].flatMap(([n,fc])=>{let keys=[...new Set(fc.flatMap(f=>Object.keys(f.properties||{})))];if(n==="Fasilitas"){const c=k=>fc.filter(f=>f.properties?.[k]).length;keys=keys.filter(k=>c(k)/fc.length>=.03).sort((a,b)=>c(b)-c(a))}
+  return keys.map(k=>{const v=fc.map(f=>f.properties?.[k]).filter(x=>x!==null&&x!==undefined&&x!=="");return`<tr><td>${n}</td><td><code>${esc(k)}</code></td><td>${D[k]||esc(k.replace(/_/g," "))}</td><td>${typeof v[0]==="number"?"Angka":"Teks"}</td><td>${Math.round(v.length/fc.length*100)}%</td><td>${esc(v[0])}</td></tr>`})}).join("");
+}
+async function loadFasilitas(){
+ const baca=async u=>{try{const r=await fetch(u,{cache:"no-store"});return r.ok?await r.json():null}catch(e){return null}};
+ const semua=new Map(),tambah=(kat,id,lat,lon,tags)=>semua.set(kat+id,{id,lat,lon,tags,category:kat});
+ const d=await baca(DATA.fas);
+ for(const f of d?.features||[]){const[lon,lat]=f.geometry.coordinates;tambah(f.properties.kategori,f.properties.osm_id,lat,lon,f.properties)}
+ await Promise.all(Object.keys(COLORS).map(async kat=>{const c=null;
+  for(const e of c?.elements||(Array.isArray(c)?c:[])){const p=e.center||e;tambah(kat,e.type+"/"+e.id,p.lat,p.lon,e.tags||{})}}));
+ osmData={};
+ for(const o of semua.values()){const h=findKecamatan(o.lon,o.lat);if(h&&COLORS[o.category]){o.kec=getName(h);(osmData[o.category]??=[]).push(o)}}
+ const n=Object.keys(COLORS),jml=n.map(x=>(osmData[x]||[]).length),total=jml.reduce((a,b)=>a+b,0);
+ if(!total){$("osmStatus").textContent="Data fasilitas tidak ditemukan di folder data atau data/cache.";return}
+ refreshSuggestions();buildCatalog();drawOsm();if(kecLayer)updateTheme();$("fieldTable").tBodies[0].innerHTML=fieldRows();
+ makeChart("facChart","bar",n,jml,"Fasilitas",{plugins:{legend:{display:false}}},Object.values(COLORS));
+ const kosong=n.filter((x,i)=>!jml[i]);
+ $("osmStatus").textContent=`${fmt(total)} fasilitas siap. Centang kategori untuk menampilkan.`+(kosong.length?` Belum ada: ${kosong.join(", ")}.`:"");
+}
+function drawOsm(){
+ const k=$("filterKec").value;
+ for(const c of Object.keys(COLORS)){if(osmLayers[c])map.removeLayer(osmLayers[c]);
+  if(!document.querySelector(`[data-osm="${c}"]`).checked)continue;
+  const g=L.markerClusterGroup({showCoverageOnHover:false});
+  (osmData[c]||[]).filter(o=>!k||o.kec===k).forEach(o=>g.addLayer(L.circleMarker([o.lat,o.lon],{radius:7,color:"#fff",weight:2,fillColor:COLORS[c],fillOpacity:1}).bindTooltip(esc(o.tags.name||c)).bindPopup(()=>safe(()=>facPopup(o)),{closeButton:false,maxWidth:270})));
+  osmLayers[c]=g.addTo(map)}
+}
+function toggleOsm(){drawOsm()}
+function updateOsmStatus(){
+ const n=Object.values(osmData).flat().length;
+ $("osmStatus").textContent=n?`${fmt(n)} fasilitas berhasil dimuat. Foto dan atribut mengikuti kelengkapan data OSM.`:"Pilih kategori untuk mengambil data fasilitas.";
+}
+function refreshSuggestions(){
+ const names=[...K.features.map(getName),...A.features.map(f=>`Aset #${prop(f,"id","ID","fid")??""}`),...Object.values(osmData).flat().map(o=>o.tags.name).filter(Boolean)];
+ $("searchSuggestions").innerHTML=[...new Set(names)].map(n=>`<option value="${esc(n)}">`).join("");
+}
+function updateRadius(){
+ const r=Number($("radiusSelect").value);if(!selectedPoint||!r)return;
+ if(radiusCircle)map.removeLayer(radiusCircle);
+ radiusCircle=L.circle(selectedPoint,{radius:r,color:"#ed9d35",weight:2,fillColor:"#f5b95e",fillOpacity:.10}).addTo(map);
+ const all=Object.values(osmData).flat().map(o=>({...o,d:map.distance(selectedPoint,[o.lat,o.lon])})).filter(o=>o.d<=r).sort((a,b)=>a.d-b.d);
+ $("radiusResults").innerHTML=`<div class="loading"><b>${all.length}</b> fasilitas dalam radius ${r>=1000?(r/1000)+" km":r+" m"}</div>`+all.slice(0,30).map(o=>`<div class="result-item" data-id="${esc(o.id)}">${esc(o.tags.name||"Tanpa nama")}<small>${esc(o.category)} · ${Math.round(o.d)} m</small></div>`).join("");
+ $("radiusResults").querySelectorAll(".result-item").forEach(el=>el.addEventListener("click",()=>{const o=all.find(x=>x.id===el.dataset.id);if(o)showFacility(o)}));
+ if(!all.length) $("radiusResults").innerHTML+=`<div class="loading">Tidak ada fasilitas yang sudah dimuat pada radius ini. Centang kategori fasilitas terlebih dahulu.</div>`;
+}
+function downloadBlob(filename,content,type){
+ const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function downloadGeoJSON(filename,features){
+ if(!features?.length){toast("Tidak ada data untuk diunduh.");return}
+ downloadBlob(filename,JSON.stringify({type:"FeatureCollection",features},null,2),"application/geo+json");toast("GeoJSON berhasil disiapkan.");
+}
+function downloadCSV(filename,features){
+ if(!features?.length){toast("Tidak ada data untuk diunduh.");return}
+ const keys=[...new Set(features.flatMap(f=>Object.keys(f.properties||{})))];
+ const rows=[keys,...features.map(f=>keys.map(k=>f.properties?.[k]??""))];
+ const csv="\ufeff"+rows.map(row=>row.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\r\n");
+ downloadBlob(filename,csv,"text/csv;charset=utf-8");toast("CSV berhasil disiapkan.");
+}
+function downloadDataset(id,format){
+ let features=[],name=id;
+ if(id==="aset"){features=A.features;name="aset_tanah"}
+ if(id==="kecamatan"){features=K.features;name="kecamatan_kepadatan"}
+ if(id==="kelurahan"){features=KL.features;name="kelurahan"}
+ if(id==="osm"){
+  features=Object.values(osmData).flat().map(o=>({type:"Feature",properties:{osm_id:o.id,nama:o.tags.name||null,kategori:o.category,jenis:o.tags.amenity||o.tags.leisure||null,alamat:[o.tags["addr:street"],o.tags["addr:city"]].filter(Boolean).join(", ")||null,latitude:o.lat,longitude:o.lon,...o.tags},geometry:{type:"Point",coordinates:[o.lon,o.lat]}}));name="fasilitas_osm";
+ }
+ if(format==="geojson")downloadGeoJSON(name+".geojson",features);
+ else downloadCSV(name+".csv",features);
+}
+window.downloadDataset=downloadDataset;
+$("fitSurabaya").addEventListener("click",()=>{if(boundsAll)map.fitBounds(boundsAll.pad(.04))});
+route();
+loadData();
+</script>
+</body>
+</html>
